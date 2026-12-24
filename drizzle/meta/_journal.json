@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798081291388,
+      "tag": "0000_branch_users_assets",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798085907696,
+      "tag": "0001_device_reports_tickets_and_inventory",
+      "breakpoints": true
+    }
+  ]
+}
