@@ -1,12 +1,22 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
+import type { userRole } from '#lib/server/db/schema';
+
+export type UserRole = (typeof userRole.enumValues)[number];
+
+export interface SessionUser {
+	userId: number;
+	branchId: number;
+	username: string;
+	fullName: string;
+	role: UserRole;
+}
+
 declare global {
 	namespace App {
-		// interface Error {}
-		// interface Locals {}
-		// interface PageData {}
-		// interface PageState {}
-		// interface Platform {}
+		interface Locals {
+			user: SessionUser | null;
+		}
 	}
 }
 
