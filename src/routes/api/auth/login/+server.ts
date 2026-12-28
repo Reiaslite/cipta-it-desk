@@ -4,6 +4,7 @@ import { db } from '../../../../lib/server/db';
 import { users } from '../../../../lib/server/db/schema';
 import { verifyPassword } from '../../../../lib/server/auth/password';
 import { createSession, setSessionCookie } from '../../../../lib/server/auth/session';
+import { fail, ok } from '../../../../lib/server/http/response';
 
 export const POST: RequestHandler = async ({ request, cookies, getClientAddress }) => {
 	const raw: unknown = await request.json().catch(() => null);
@@ -12,23 +13,13 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress 
 	const password = typeof body?.password === 'string' ? body.password : '';
 
 	if (!username || !password) {
-		return Response.json(
-			{
-				error: 'Username and password are required'
-			},
-			{ status: 400 }
-		);
+		return fail('Username and password are required', 400);
 	}
 
 	const [user] = await db.select().from(users).where(eq(users.username, username));
 
 	if (!user || !user.isActive || !verifyPassword(password, user.passwordHash)) {
-		return Response.json(
-			{
-				error: 'Invalid username or password'
-			},
-			{ status: 401 }
-		);
+		return fail('Invalid username or password', 401);
 	}
 
 	let clientIp: string | null =
@@ -49,14 +40,15 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress 
 
 	setSessionCookie(cookies, session.sessionId, session.expiresAt);
 
-	return Response.json({
-		message: 'Login Successful',
-		data: {
+	return ok(
+		{
 			userId: user.userId,
 			username: user.username,
 			isActive: user.isActive,
 			fullName: user.fullName,
-			branchId: user.branchId
-		}
-	});
+			branchId: user.branchId,
+			role: user.role
+		},
+		'Login successful'
+	);
 };
