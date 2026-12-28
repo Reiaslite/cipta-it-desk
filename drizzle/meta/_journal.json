@@ -15,6 +15,13 @@
       "when": 1798085907696,
       "tag": "0001_device_reports_tickets_and_inventory",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798425665308,
+      "tag": "0002_sessions",
+      "breakpoints": true
     }
   ]
 }

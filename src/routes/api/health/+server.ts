@@ -8,7 +8,7 @@ export const GET: RequestHandler = async () => {
 		return Response.json({
 			status: 'ok',
 			database: 'connected',
-			timestamp: new Date().toISOString(),
+			timestamp: new Date().toISOString()
 		});
 	} catch {
 		return Response.json(

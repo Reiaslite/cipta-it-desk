@@ -1,22 +1,28 @@
 import type { Handle } from '@sveltejs/kit/hooks';
-import { eq } from 'drizzle-orm';
+import { and, eq, gt } from 'drizzle-orm';
 import { db } from './lib/server/db';
-import { users } from './lib/server/db/schema';
+import { sessions, users } from './lib/server/db/schema';
 import {
 	clearSessionCookie,
+	SESSION_ACTIVITY_THROTTLE_MS,
 	SESSION_COOKIE_NAME,
-	verifySessionToken
+	touchSessionActivity,
+	verifySessionCookieToken
 } from './lib/server/auth/session';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.user = null;
+	event.locals.sessionId = null;
 
 	const token = event.cookies.get(SESSION_COOKIE_NAME);
 	if (token) {
-		const payload = verifySessionToken(token);
-		if (payload) {
-			const [user] = await db
+		const sessionId = verifySessionCookieToken(token);
+		if (sessionId) {
+			const now = new Date();
+			const [row] = await db
 				.select({
+					sessionId: sessions.sessionId,
+					lastActivity: sessions.lastActivity,
 					userId: users.userId,
 					branchId: users.branchId,
 					username: users.username,
@@ -24,18 +30,28 @@ export const handle: Handle = async ({ event, resolve }) => {
 					role: users.role,
 					isActive: users.isActive
 				})
-				.from(users)
-				.where(eq(users.userId, payload.userId));
+				.from(sessions)
+				.innerJoin(users, eq(sessions.userId, users.userId))
+				.where(
+					and(
+						eq(sessions.sessionId, sessionId),
+						eq(sessions.revoked, false),
+						gt(sessions.expiresAt, now)
+					)
+				);
 
-			if (user && user.isActive) {
-				if (user.isActive) {
-					event.locals.user = {
-						userId: user.userId,
-						branchId: user.branchId,
-						username: user.username,
-						fullName: user.fullName,
-						role: user.role
-					};
+			if (row && row.isActive) {
+				event.locals.sessionId = row.sessionId;
+				event.locals.user = {
+					userId: row.userId,
+					branchId: row.branchId,
+					username: row.username,
+					fullName: row.fullName,
+					role: row.role
+				};
+
+				if (now.getTime() - row.lastActivity.getTime() > SESSION_ACTIVITY_THROTTLE_MS) {
+					await touchSessionActivity(row.sessionId);
 				}
 			} else {
 				clearSessionCookie(event.cookies);

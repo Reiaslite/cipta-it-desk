@@ -66,6 +66,26 @@ export const users = pgTable('users', {
 		.$onUpdate(() => new Date())
 });
 
+export const sessions = pgTable(
+	'sessions',
+	{
+		sessionId: uuid('session_id').defaultRandom().primaryKey(),
+		userId: integer('user_id')
+			.notNull()
+			.references(() => users.userId, { onDelete: 'cascade' }),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+		expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+		ipAddress: text('ip_address'),
+		userAgent: text('user_agent'),
+		revoked: boolean('revoked').notNull().default(false),
+		deviceType: text('device_type'),
+		deviceName: text('device_name'),
+		platform: text('platform'),
+		lastActivity: timestamp('last_activity', { withTimezone: true }).notNull().defaultNow()
+	},
+	(t) => [index('sessions_user_active_idx').on(t.userId, t.revoked, t.expiresAt)]
+);
+
 // 3. assets (linked to branch and assigned user)
 export const assetStatus = pgEnum('asset_status', ['active', 'in_repair', 'spare', 'retired']);
 

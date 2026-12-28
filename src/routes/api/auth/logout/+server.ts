@@ -1,7 +1,10 @@
-import { clearSessionCookie } from '#lib/server/auth/session.ts';
-import { json, type RequestHandler } from '@sveltejs/kit';
+import type { RequestHandler } from '@sveltejs/kit';
+import { clearSessionCookie, revokeSession } from '../../../../lib/server/auth/session';
 
-export const POST: RequestHandler = ({ cookies }) => {
+export const POST: RequestHandler = async ({ cookies, locals }) => {
+	if (locals.sessionId) {
+		await revokeSession(locals.sessionId);
+	}
 	clearSessionCookie(cookies);
-	return json({ ok: true });
+	return Response.json({ ok: true });
 };
