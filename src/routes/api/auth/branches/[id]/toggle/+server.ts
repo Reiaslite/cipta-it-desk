@@ -1,4 +1,5 @@
 import { requireRole } from '#lib/server/auth/guards.ts';
+import { fail, ok } from '#lib/server/http/response.ts';
 import { toggleBranchActive } from '#lib/server/services/branch.ts';
 import type { RequestHandler } from '@sveltejs/kit';
 import z from 'zod';
@@ -10,13 +11,13 @@ export const PATCH: RequestHandler = async (event) => {
 
 	const idResult = idParamSchema.safeParse(event.params.id);
 	if (!idResult.success) {
-		return Response.json({ error: 'Invalid branch ID' }, { status: 400 });
+		return fail('Invalid branch ID', 400);
 	}
 
 	const updated = await toggleBranchActive(idResult.data);
 	if (!updated) {
-		return Response.json({ error: 'Branch not found' }, { status: 404 });
+		return fail('Branch not found', 404);
 	}
 
-	return Response.json({ data: updated });
+	return ok(updated, 'Branch status toggled successfully');
 };

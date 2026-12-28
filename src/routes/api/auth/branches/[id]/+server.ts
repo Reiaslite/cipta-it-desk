@@ -1,5 +1,6 @@
 import { requireRole, requireUser } from '#lib/server/auth/guards.ts';
 import { getPgErrorCode } from '#lib/server/db/errors.ts';
+import { fail, ok, validationFail } from '#lib/server/http/response.ts';
 import { getBranchById, updateBranch } from '#lib/server/services/branch.ts';
 import { updateBranchSchema } from '#lib/server/validation/branch.ts';
 import type { RequestHandler } from '@sveltejs/kit';
@@ -12,15 +13,15 @@ export const GET: RequestHandler = async (event) => {
 
 	const idResult = idParamSchema.safeParse(event.params.id);
 	if (!idResult.success) {
-		return Response.json({ error: 'Invalid branch ID' }, { status: 400 });
+		return fail('Invalid branch ID', 400);
 	}
 
 	const data = await getBranchById(idResult.data);
 	if (!data) {
-		return Response.json({ error: 'Branch not found' }, { status: 404 });
+		return fail('Branch not found', 404);
 	}
 
-	return Response.json({ data });
+	return ok(data, 'Branch retrieved successfully');
 };
 
 export const PATCH: RequestHandler = async (event) => {
@@ -28,30 +29,24 @@ export const PATCH: RequestHandler = async (event) => {
 
 	const idResult = idParamSchema.safeParse(event.params.id);
 	if (!idResult.success) {
-		return Response.json({ error: 'Invalid branch ID' }, { status: 400 });
+		return fail('Invalid branch ID', 400);
 	}
 
 	const raw: unknown = await event.request.json().catch(() => null);
 	const parsed = updateBranchSchema.safeParse(raw);
 	if (!parsed.success) {
-		return Response.json(
-			{
-				error: 'Validation failed',
-				details: z.flattenError(parsed.error).fieldErrors
-			},
-			{ status: 400 }
-		);
+		return validationFail(parsed.error);
 	}
 
 	try {
 		const updated = await updateBranch(idResult.data, parsed.data);
 		if (!updated) {
-			return Response.json({ error: 'Branch not found' }, { status: 404 });
+			return fail('Branch not found', 404);
 		}
-		return Response.json({ data: updated });
+		return ok(updated, 'Branch updated successfully');
 	} catch (err) {
 		if (getPgErrorCode(err) === '23505') {
-			return Response.json({ error: 'Branch code already exists' }, { status: 409 });
+			return fail('Branch code already exists', 409);
 		}
 		throw err;
 	}
