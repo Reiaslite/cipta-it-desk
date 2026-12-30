@@ -1,10 +1,10 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { z } from 'zod';
-import { requireRole, requireUser } from '../../../../lib/server/auth/guards';
-import { getPgErrorCode } from '../../../../lib/server/db/errors';
-import { fail, ok, validationFail } from '../../../../lib/server/http/response';
-import { listStockLevels, upsertStockLevel } from '../../../../lib/server/services/inventory';
-import { upsertStockLevelSchema } from '../../../../lib/server/validation/inventory';
+import { requireRole, requireUser } from '#lib/server/auth/guards.ts';
+import { getPgErrorCode } from '#lib/server/db/errors.ts';
+import { fail, ok, validationFail } from '#lib/server/http/response.ts';
+import { listStockLevels, upsertStockLevel } from '#lib/server/services/inventory.ts';
+import { upsertStockLevelSchema } from '#lib/server/validation/inventory.ts';
 
 const stockLevelQuerySchema = z.object({
 	locationId: z.coerce.number().int().positive().optional(),

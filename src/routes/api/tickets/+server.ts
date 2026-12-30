@@ -1,9 +1,9 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { requireUser } from '../../../lib/server/auth/guards';
-import { getPgErrorCode } from '../../../lib/server/db/errors';
-import { created, fail, paginated, validationFail } from '../../../lib/server/http/response';
-import { createTicket, listTickets } from '../../../lib/server/services/tickets';
-import { createTicketSchema, listTicketsQuerySchema } from '../../../lib/server/validation/ticket';
+import { requireUser } from '#lib/server/auth/guards.ts';
+import { getPgErrorCode } from '#lib/server/db/errors.ts';
+import { created, fail, paginated, validationFail } from '#lib/server/http/response.ts';
+import { createTicket, listTickets } from '#lib/server/services/tickets.ts';
+import { createTicketSchema, listTicketsQuerySchema } from '#lib/server/validation/ticket.ts';
 
 export const GET: RequestHandler = async (event) => {
 	const currentUser = requireUser(event);

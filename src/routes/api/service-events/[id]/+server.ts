@@ -1,8 +1,8 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { z } from 'zod';
-import { requireUser } from '../../../../lib/server/auth/guards';
-import { fail, ok } from '../../../../lib/server/http/response';
-import { getServiceEventById } from '../../../../lib/server/services/service-events';
+import { requireUser } from '#lib/server/auth/guards.ts';
+import { fail, ok } from '#lib/server/http/response.ts';
+import { getServiceEventById } from '#lib/server/services/service-events.ts';
 
 const idParamSchema = z.coerce.number().int().positive();
 

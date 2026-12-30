@@ -1,8 +1,8 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { requireRole, requireUser } from '../../../../lib/server/auth/guards';
-import { created, ok, validationFail } from '../../../../lib/server/http/response';
-import { createVendor, listVendors } from '../../../../lib/server/services/inventory';
-import { createVendorSchema } from '../../../../lib/server/validation/inventory';
+import { requireRole, requireUser } from '#lib/server/auth/guards.ts';
+import { created, ok, validationFail } from '#lib/server/http/response.ts';
+import { createVendor, listVendors } from '#lib/server/services/inventory.ts';
+import { createVendorSchema } from '#lib/server/validation/inventory.ts';
 
 export const GET: RequestHandler = async (event) => {
 	requireUser(event);

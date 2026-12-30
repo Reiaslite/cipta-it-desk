@@ -1,8 +1,8 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { requireUser } from '../../../../lib/server/auth/guards';
-import { paginated, validationFail } from '../../../../lib/server/http/response';
-import { listStockBalances } from '../../../../lib/server/services/inventory';
-import { listStockBalancesQuerySchema } from '../../../../lib/server/validation/inventory';
+import { requireUser } from '#lib/server/auth/guards.ts';
+import { paginated, validationFail } from '#lib/server/http/response.ts';
+import { listStockBalances } from '#lib/server/services/inventory.ts';
+import { listStockBalancesQuerySchema } from '#lib/server/validation/inventory.ts';
 
 export const GET: RequestHandler = async (event) => {
 	const currentUser = requireUser(event);

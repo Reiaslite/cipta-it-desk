@@ -1,4 +1,4 @@
-import { and, asc, eq, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, type SQL } from 'drizzle-orm';
 import { hashPassword } from '../auth/password';
 import { db } from '../db';
 import { sessions, users } from '../db/schema';
@@ -15,7 +15,16 @@ const userPublicColumns = {
 	updatedAt: users.updatedAt
 };
 
-export async function listUsers(filters?: { branchId?: number; onlyActive?: boolean }) {
+export async function listUsers(filters?: {
+	branchId?: number;
+	onlyActive?: boolean;
+	page?: number;
+	limit?: number;
+}) {
+	const page = Math.max(1, filters?.page ?? 1);
+	const limit = Math.min(100, Math.max(1, filters?.limit ?? 20));
+	const offset = (page - 1) * limit;
+
 	const conditions: SQL[] = [];
 	if (filters?.branchId !== undefined) {
 		conditions.push(eq(users.branchId, filters.branchId));
@@ -24,11 +33,25 @@ export async function listUsers(filters?: { branchId?: number; onlyActive?: bool
 		conditions.push(eq(users.isActive, true));
 	}
 
-	const query = db.select(userPublicColumns).from(users);
-	if (conditions.length > 0) {
-		return query.where(and(...conditions)).orderBy(asc(users.userId));
-	}
-	return query.orderBy(asc(users.userId));
+	const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+	const [items, totalResult] = await Promise.all([
+		db
+			.select(userPublicColumns)
+			.from(users)
+			.where(whereClause)
+			.orderBy(asc(users.userId))
+			.limit(limit)
+			.offset(offset),
+		db.select({ total: count() }).from(users).where(whereClause)
+	]);
+
+	return {
+		items,
+		total: totalResult[0]?.total ?? 0,
+		page,
+		limit
+	};
 }
 
 export async function getUserById(userId: number) {

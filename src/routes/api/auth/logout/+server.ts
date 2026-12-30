@@ -1,6 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { clearSessionCookie, revokeSession } from '../../../../lib/server/auth/session';
-import { ok } from '../../../../lib/server/http/response';
+import { clearSessionCookie, revokeSession } from '#lib/server/auth/session.ts';
+import { ok } from '#lib/server/http/response.ts';
 
 export const POST: RequestHandler = async ({ cookies, locals }) => {
 	if (locals.sessionId) {

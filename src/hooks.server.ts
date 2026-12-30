@@ -9,6 +9,7 @@ import {
 	touchSessionActivity,
 	verifySessionCookieToken
 } from './lib/server/auth/session';
+import { fail } from './lib/server/http/response';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.user = null;
@@ -61,5 +62,26 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	return resolve(event);
+	const response = await resolve(event);
+
+	if (
+		event.url.pathname.startsWith('/api/') &&
+		(response.status === 401 || response.status === 403)
+	) {
+		const payload: unknown = await response
+			.clone()
+			.json()
+			.catch(() => null);
+		if (payload && typeof payload === 'object' && !('success' in payload)) {
+			const msg =
+				'message' in payload && typeof payload.message === 'string'
+					? payload.message
+					: response.status === 401
+						? 'Unauthorized'
+						: 'Forbidden';
+			return fail(msg, response.status);
+		}
+	}
+
+	return response;
 };

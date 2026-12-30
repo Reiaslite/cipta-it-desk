@@ -1,28 +1,26 @@
+import type { RequestHandler } from '@sveltejs/kit';
+import { z } from 'zod';
 import { requireRole } from '#lib/server/auth/guards.ts';
 import { getPgErrorCode } from '#lib/server/db/errors.ts';
 import { created, fail, ok, validationFail } from '#lib/server/http/response.ts';
 import { issueDeviceCredential, listDeviceCredentials } from '#lib/server/services/device.ts';
 import { issueCredentialSchema } from '#lib/server/validation/device.ts';
-import type { RequestHandler } from '@sveltejs/kit';
-import z from 'zod';
 
-const assetIdQuerySchema = z.coerce.number().int().positive();
+const listCredentialsQuerySchema = z.object({
+	assetId: z.coerce.number().int().positive().optional()
+});
 
 export const GET: RequestHandler = async (event) => {
 	requireRole(event, ['super_admin', 'admin', 'operator']);
 
-	const assetIdParam = event.url.searchParams.get('assetId');
-	let assetId: number | undefined;
-	if (assetIdParam !== null) {
-		const parsed = assetIdQuerySchema.safeParse(assetIdParam);
-		if (!parsed.success) {
-			return fail('Invalid assetId query parameter', 400);
-		}
-		assetId = parsed.data;
+	const rawQuery = Object.fromEntries(event.url.searchParams.entries());
+	const parsedQuery = listCredentialsQuerySchema.safeParse(rawQuery);
+	if (!parsedQuery.success) {
+		return validationFail(parsedQuery.error, 'Invalid query parameters');
 	}
 
-	const data = await listDeviceCredentials(assetId);
-	return ok(data, 'Device credentials fetched successfully');
+	const data = await listDeviceCredentials(parsedQuery.data.assetId);
+	return ok(data, 'Device credentials retrieved successfully');
 };
 
 export const POST: RequestHandler = async (event) => {
@@ -39,7 +37,7 @@ export const POST: RequestHandler = async (event) => {
 		return created(credential, 'Device credential issued successfully');
 	} catch (err) {
 		if (getPgErrorCode(err) === '23503') {
-			return fail('Invalid assetId: asset does not exist', 404);
+			return fail('Invalid assetId: asset does not exist', 400);
 		}
 		throw err;
 	}

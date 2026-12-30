@@ -1,7 +1,7 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { sql } from 'drizzle-orm';
-import { db } from '../../../lib/server/db';
-import { fail, ok } from '../../../lib/server/http/response';
+import { db } from '#lib/server/db/index.ts';
+import { fail, ok } from '#lib/server/http/response.ts';
 
 export const GET: RequestHandler = async () => {
 	try {

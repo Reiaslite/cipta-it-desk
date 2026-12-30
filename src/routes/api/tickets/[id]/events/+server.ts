@@ -1,9 +1,9 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { z } from 'zod';
-import { requireUser } from '../../../../../lib/server/auth/guards';
-import { fail, created, validationFail } from '../../../../../lib/server/http/response';
-import { appendTicketEvent } from '../../../../../lib/server/services/tickets';
-import { addTicketEventSchema } from '../../../../../lib/server/validation/ticket';
+import { requireUser } from '#lib/server/auth/guards.ts';
+import { fail, created, validationFail } from '#lib/server/http/response.ts';
+import { appendTicketEvent } from '#lib/server/services/tickets.ts';
+import { addTicketEventSchema } from '#lib/server/validation/ticket.ts';
 
 const idParamSchema = z.coerce.number().int().positive();
 

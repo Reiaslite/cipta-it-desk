@@ -1,9 +1,9 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { z } from 'zod';
-import { requireRole } from '../../../../../lib/server/auth/guards';
-import { fail, ok, validationFail } from '../../../../../lib/server/http/response';
-import { resetUserPassword } from '../../../../../lib/server/services/user';
-import { resetPasswordSchema } from '../../../../../lib/server/validation/user';
+import { requireRole } from '#lib/server/auth/guards.ts';
+import { fail, ok, validationFail } from '#lib/server/http/response.ts';
+import { resetUserPassword } from '#lib/server/services/user.ts';
+import { resetPasswordSchema } from '#lib/server/validation/user.ts';
 
 const idParamSchema = z.coerce.number().int().positive();
 

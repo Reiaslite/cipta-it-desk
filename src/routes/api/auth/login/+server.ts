@@ -1,10 +1,10 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
-import { db } from '../../../../lib/server/db';
-import { users } from '../../../../lib/server/db/schema';
-import { verifyPassword } from '../../../../lib/server/auth/password';
-import { createSession, setSessionCookie } from '../../../../lib/server/auth/session';
-import { fail, ok } from '../../../../lib/server/http/response';
+import { db } from '#lib/server/db/index.ts';
+import { users } from '#lib/server/db/schema.ts';
+import { verifyPassword } from '#lib/server/auth/password.ts';
+import { createSession, setSessionCookie } from '#lib/server/auth/session.ts';
+import { fail, ok } from '#lib/server/http/response.ts';
 
 export const POST: RequestHandler = async ({ request, cookies, getClientAddress }) => {
 	const raw: unknown = await request.json().catch(() => null);
@@ -43,10 +43,9 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress 
 	return ok(
 		{
 			userId: user.userId,
-			username: user.username,
-			isActive: user.isActive,
-			fullName: user.fullName,
 			branchId: user.branchId,
+			username: user.username,
+			fullName: user.fullName,
 			role: user.role
 		},
 		'Login successful'

@@ -1,10 +1,10 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { z } from 'zod';
-import { requireRole, requireUser } from '../../../lib/server/auth/guards';
-import { getPgErrorCode } from '../../../lib/server/db/errors';
-import { created, fail, paginated, validationFail } from '../../../lib/server/http/response';
-import { createAsset, listAssets } from '../../../lib/server/services/asset';
-import { assetStatusSchema, createAssetSchema } from '../../../lib/server/validation/asset';
+import { requireRole, requireUser } from '#lib/server/auth/guards.ts';
+import { getPgErrorCode } from '#lib/server/db/errors.ts';
+import { created, fail, paginated, validationFail } from '#lib/server/http/response.ts';
+import { createAsset, listAssets } from '#lib/server/services/asset.ts';
+import { assetStatusSchema, createAssetSchema } from '#lib/server/validation/asset.ts';
 
 const listAssetsQuerySchema = z.object({
 	branchId: z.coerce.number().int().positive().optional(),

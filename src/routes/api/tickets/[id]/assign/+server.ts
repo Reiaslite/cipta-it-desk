@@ -1,10 +1,10 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { z } from 'zod';
-import { requireRole } from '../../../../../lib/server/auth/guards';
-import { getPgErrorCode } from '../../../../../lib/server/db/errors';
-import { fail, ok, validationFail } from '../../../../../lib/server/http/response';
-import { assignTicket } from '../../../../../lib/server/services/tickets';
-import { assignTicketSchema } from '../../../../../lib/server/validation/ticket';
+import { requireRole } from '#lib/server/auth/guards.ts';
+import { getPgErrorCode } from '#lib/server/db/errors.ts';
+import { fail, ok, validationFail } from '#lib/server/http/response.ts';
+import { assignTicket } from '#lib/server/services/tickets.ts';
+import { assignTicketSchema } from '#lib/server/validation/ticket.ts';
 
 const idParamSchema = z.coerce.number().int().positive();
 

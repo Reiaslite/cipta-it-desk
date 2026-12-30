@@ -1,12 +1,12 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { requireRole, requireUser } from '../../../lib/server/auth/guards';
-import { getPgErrorCode } from '../../../lib/server/db/errors';
-import { created, fail, paginated, validationFail } from '../../../lib/server/http/response';
-import { createServiceEvent, listServiceEvents } from '../../../lib/server/services/service-events';
+import { requireRole, requireUser } from '#lib/server/auth/guards.ts';
+import { getPgErrorCode } from '#lib/server/db/errors.ts';
+import { created, fail, paginated, validationFail } from '#lib/server/http/response.ts';
+import { createServiceEvent, listServiceEvents } from '#lib/server/services/service-events.ts';
 import {
 	createServiceEventSchema,
 	listServiceEventsQuerySchema
-} from '../../../lib/server/validation/service-event';
+} from '#lib/server/validation/service-event.ts';
 
 export const GET: RequestHandler = async (event) => {
 	const currentUser = requireUser(event);
@@ -57,7 +57,7 @@ export const POST: RequestHandler = async (event) => {
 	try {
 		const result = await createServiceEvent(currentUser.userId, parsed.data);
 		if (result.error === 'TICKET_NOT_FOUND') {
-			return fail('Invalid ticketId: ticket does not exist', 404);
+			return fail('Invalid ticketId: ticket does not exist', 400);
 		}
 		if (result.error === 'TICKET_ASSET_MISMATCH') {
 			return fail('Ticket does not belong to the specified assetId', 400);

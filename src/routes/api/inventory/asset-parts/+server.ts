@@ -1,7 +1,7 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { requireUser } from '../../../../lib/server/auth/guards';
-import { ok } from '../../../../lib/server/http/response';
-import { listAssetParts } from '../../../../lib/server/services/inventory';
+import { requireUser } from '#lib/server/auth/guards.ts';
+import { ok } from '#lib/server/http/response.ts';
+import { listAssetParts } from '#lib/server/services/inventory.ts';
 
 export const GET: RequestHandler = async (event) => {
 	requireUser(event);

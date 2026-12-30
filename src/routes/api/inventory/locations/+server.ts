@@ -1,27 +1,25 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { z } from 'zod';
-import { requireRole, requireUser } from '../../../../lib/server/auth/guards';
-import { getPgErrorCode } from '../../../../lib/server/db/errors';
-import { created, fail, ok, validationFail } from '../../../../lib/server/http/response';
-import { createStockLocation, listStockLocations } from '../../../../lib/server/services/inventory';
-import { createStockLocationSchema } from '../../../../lib/server/validation/inventory';
+import { requireRole, requireUser } from '#lib/server/auth/guards.ts';
+import { getPgErrorCode } from '#lib/server/db/errors.ts';
+import { created, fail, ok, validationFail } from '#lib/server/http/response.ts';
+import { createStockLocation, listStockLocations } from '#lib/server/services/inventory.ts';
+import { createStockLocationSchema } from '#lib/server/validation/inventory.ts';
 
-const branchIdQuerySchema = z.coerce.number().int().positive();
+const listLocationsQuerySchema = z.object({
+	branchId: z.coerce.number().int().positive().optional()
+});
 
 export const GET: RequestHandler = async (event) => {
 	requireUser(event);
 
-	const branchIdParam = event.url.searchParams.get('branchId');
-	let branchId: number | undefined;
-	if (branchIdParam !== null) {
-		const parsed = branchIdQuerySchema.safeParse(branchIdParam);
-		if (!parsed.success) {
-			return fail('Invalid branchId query parameter', 400);
-		}
-		branchId = parsed.data;
+	const rawQuery = Object.fromEntries(event.url.searchParams.entries());
+	const parsedQuery = listLocationsQuerySchema.safeParse(rawQuery);
+	if (!parsedQuery.success) {
+		return validationFail(parsedQuery.error, 'Invalid query parameters');
 	}
 
-	const data = await listStockLocations(branchId);
+	const data = await listStockLocations(parsedQuery.data.branchId);
 	return ok(data, 'Stock locations retrieved successfully');
 };
 

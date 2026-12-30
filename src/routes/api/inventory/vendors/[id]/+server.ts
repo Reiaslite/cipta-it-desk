@@ -1,9 +1,9 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { z } from 'zod';
-import { requireRole, requireUser } from '../../../../../lib/server/auth/guards';
-import { fail, ok, validationFail } from '../../../../../lib/server/http/response';
-import { getVendorById, updateVendor } from '../../../../../lib/server/services/inventory';
-import { updateVendorSchema } from '../../../../../lib/server/validation/inventory';
+import { requireRole, requireUser } from '#lib/server/auth/guards.ts';
+import { fail, ok, validationFail } from '#lib/server/http/response.ts';
+import { getVendorById, updateVendor } from '#lib/server/services/inventory.ts';
+import { updateVendorSchema } from '#lib/server/validation/inventory.ts';
 
 const idParamSchema = z.coerce.number().int().positive();
 

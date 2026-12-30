@@ -1,26 +1,33 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { z } from 'zod';
-import { requireRole } from '../../../lib/server/auth/guards';
-import { getPgErrorCode } from '../../../lib/server/db/errors';
-import { created, fail, ok, validationFail } from '../../../lib/server/http/response';
-import { createUser, listUsers } from '../../../lib/server/services/user';
-import { createUserSchema } from '../../../lib/server/validation/user';
+import { requireRole } from '#lib/server/auth/guards.ts';
+import { getPgErrorCode } from '#lib/server/db/errors.ts';
+import { created, fail, paginated, validationFail } from '#lib/server/http/response.ts';
+import { createUser, listUsers } from '#lib/server/services/user.ts';
+import { createUserSchema } from '#lib/server/validation/user.ts';
 
-const branchIdQuerySchema = z.coerce.number().int().positive();
+const listUsersQuerySchema = z.object({
+	branchId: z.coerce.number().int().positive().optional(),
+	active: z
+		.enum(['true', 'false'])
+		.optional()
+		.transform((v) => v === 'true'),
+	page: z.coerce.number().int().positive().optional().default(1),
+	limit: z.coerce.number().int().positive().max(100).optional().default(20)
+});
 
 export const GET: RequestHandler = async (event) => {
 	const currentUser = requireRole(event, ['super_admin', 'admin', 'manager', 'auditor', 'owner']);
 
-	const branchIdParam = event.url.searchParams.get('branchId');
-	let branchId: number | undefined;
+	const rawQuery = Object.fromEntries(event.url.searchParams.entries());
+	const parsedQuery = listUsersQuerySchema.safeParse(rawQuery);
+	if (!parsedQuery.success) {
+		return validationFail(parsedQuery.error, 'Invalid query parameters');
+	}
 
-	if (branchIdParam !== null) {
-		const parsedBranchId = branchIdQuerySchema.safeParse(branchIdParam);
-		if (!parsedBranchId.success) {
-			return fail('Invalid branchId query parameter', 400);
-		}
-		branchId = parsedBranchId.data;
-	} else if (
+	let branchId = parsedQuery.data.branchId;
+	if (
+		branchId === undefined &&
 		currentUser.role !== 'super_admin' &&
 		currentUser.role !== 'owner' &&
 		currentUser.role !== 'auditor'
@@ -29,9 +36,24 @@ export const GET: RequestHandler = async (event) => {
 		branchId = currentUser.branchId;
 	}
 
-	const onlyActive = event.url.searchParams.get('active') === 'true';
-	const data = await listUsers({ branchId, onlyActive });
-	return ok(data, 'Users retrieved successfully');
+	const result = await listUsers({
+		branchId,
+		onlyActive: parsedQuery.data.active,
+		page: parsedQuery.data.page,
+		limit: parsedQuery.data.limit
+	});
+
+	return paginated(
+		result.items,
+		{
+			page: result.page,
+			limit: result.limit,
+			total: result.total,
+			sortField: 'userId',
+			sortDirection: 'ASC'
+		},
+		'Users retrieved successfully'
+	);
 };
 
 export const POST: RequestHandler = async (event) => {

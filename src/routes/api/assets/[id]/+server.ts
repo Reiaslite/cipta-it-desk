@@ -1,10 +1,10 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { z } from 'zod';
-import { requireRole, requireUser } from '../../../../lib/server/auth/guards';
-import { getPgErrorCode } from '../../../../lib/server/db/errors';
-import { fail, ok, validationFail } from '../../../../lib/server/http/response';
-import { getAssetById, updateAsset } from '../../../../lib/server/services/asset';
-import { updateAssetSchema } from '../../../../lib/server/validation/asset';
+import { requireRole, requireUser } from '#lib/server/auth/guards.ts';
+import { getPgErrorCode } from '#lib/server/db/errors.ts';
+import { fail, ok, validationFail } from '#lib/server/http/response.ts';
+import { getAssetById, updateAsset } from '#lib/server/services/asset.ts';
+import { updateAssetSchema } from '#lib/server/validation/asset.ts';
 
 const idParamSchema = z.coerce.number().int().positive();
 

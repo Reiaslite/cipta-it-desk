@@ -1,8 +1,8 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { z } from 'zod';
-import { requireRole } from '../../../../../lib/server/auth/guards';
-import { fail, ok } from '../../../../../lib/server/http/response';
-import { retireAsset } from '../../../../../lib/server/services/asset';
+import { requireRole } from '#lib/server/auth/guards.ts';
+import { fail, ok } from '#lib/server/http/response.ts';
+import { retireAsset } from '#lib/server/services/asset.ts';
 
 const idParamSchema = z.coerce.number().int().positive();
 
