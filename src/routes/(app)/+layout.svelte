@@ -58,7 +58,7 @@
 				<a
 					href={item.href === '/' ? resolve('/(app)') : resolve(item.href.slice(1) as 'login')}
 					aria-current={item.active ? 'page' : undefined}
-					class="flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors {item.active
+					class="flex min-h-11 items-center gap-3 rounded-md px-3.5 text-sm font-medium transition-colors {item.active
 						? 'bg-zinc-950 text-white'
 						: 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950'}"
 				>
@@ -69,7 +69,7 @@
 		</nav>
 
 		<div class="border-t border-zinc-200 p-4">
-			<div class="mb-3 rounded-2xl bg-stone-100 px-3.5 py-2.5">
+			<div class="mb-3 rounded-md bg-stone-100 px-3.5 py-2.5">
 				<p class="truncate text-sm font-semibold text-zinc-900">{data.user.fullName}</p>
 				<p class="truncate text-xs text-zinc-500">
 					@{data.user.username} ·
@@ -80,7 +80,7 @@
 				type="button"
 				onclick={handleLogout}
 				disabled={loggingOut}
-				class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-950 disabled:opacity-60"
+				class="flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-zinc-300 bg-white px-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-950 disabled:opacity-60"
 			>
 				<Icon name="log-out" class="size-4" />
 				<span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>
@@ -143,7 +143,7 @@
 	<!-- Mobile More Drawer (native <dialog> bottom sheet) -->
 	<Modal id="mobile-more-modal" title="Menu" bind:open={moreOpen}>
 		<div class="space-y-4">
-			<div class="rounded-2xl bg-stone-100 px-4 py-3">
+			<div class="rounded-md bg-stone-100 px-4 py-3">
 				<p class="text-sm font-semibold text-zinc-900">{data.user.fullName}</p>
 				<p class="text-xs text-zinc-500">
 					@{data.user.username} · Branch #{data.user.branchId} ·
@@ -158,7 +158,7 @@
 							href={item.href === '/' ? resolve('/(app)') : resolve(item.href.slice(1) as 'login')}
 							aria-current={item.active ? 'page' : undefined}
 							onclick={() => (moreOpen = false)}
-							class="flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium {item.active
+							class="flex min-h-11 items-center gap-3 rounded-md px-3.5 text-sm font-medium {item.active
 								? 'bg-zinc-950 text-white'
 								: 'text-zinc-700 hover:bg-zinc-100'}"
 						>
@@ -173,7 +173,7 @@
 				type="button"
 				onclick={handleLogout}
 				disabled={loggingOut}
-				class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 text-sm font-medium text-red-700 hover:bg-red-100 disabled:opacity-60"
+				class="flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-red-200 bg-red-50 px-4 text-sm font-medium text-red-700 hover:bg-red-100 disabled:opacity-60"
 			>
 				<Icon name="log-out" class="size-4" />
 				<span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>
