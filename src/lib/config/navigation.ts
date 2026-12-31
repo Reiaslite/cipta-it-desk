@@ -58,6 +58,16 @@ export const NAV_ITEMS: readonly NavItem[] = [
 	}
 ];
 
+export const GLOBAL_BRANCH_ROLES: readonly UserRole[] = ['super_admin', 'owner', 'auditor'];
+
+export const TELEMETRY_ROLES: readonly UserRole[] = ['super_admin', 'admin', 'operator', 'auditor'];
+
 export function getNavForRole(role: UserRole): NavItem[] {
 	return NAV_ITEMS.filter((item) => item.roles === 'all' || item.roles.includes(role));
+}
+
+export function canAccessNavHref(role: UserRole, href: string): boolean {
+	const item = NAV_ITEMS.find((entry) => entry.href === href);
+	if (!item) return false;
+	return item.roles === 'all' || item.roles.includes(role);
 }

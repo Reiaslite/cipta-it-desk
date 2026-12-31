@@ -16,4 +16,7 @@ export type IconName =
 	| 'chevron-left'
 	| 'chevron-right'
 	| 'alert-circle'
-	| 'check-circle';
+	| 'check-circle'
+	| 'refresh'
+	| 'activity'
+	| 'arrow-right';

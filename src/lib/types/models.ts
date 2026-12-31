@@ -56,3 +56,44 @@ export interface AssetDto {
 	createdAt: string;
 	updatedAt: string;
 }
+
+export interface TicketDto {
+	id: number;
+	assetId: number;
+	branchId: number;
+	assetTag: string;
+	reporterId: number;
+	assigneeId: number | null;
+	issue: string;
+	priority: TicketPriority;
+	createdAt: string;
+	status: TicketStatus;
+}
+
+export interface StockBalanceDto {
+	locationId: number;
+	locationName: string;
+	branchId: number;
+	productId: number;
+	sku: string;
+	productName: string;
+	baseUnit: string;
+	balance: number;
+	reorderAt: number | null;
+	lowStock: boolean;
+}
+
+export interface DeviceReportDto {
+	reportId: string;
+	assetId: number;
+	collectedAt: string;
+	receivedAt: string;
+	hostname: string | null;
+	osName: string | null;
+	osVersion: string | null;
+	cpuModel: string | null;
+	totalRamBytes: number | null;
+	systemDriveFreeBytes: number | null;
+	diskHealth: string | null;
+	hardwareDetails: Record<string, unknown>;
+}
